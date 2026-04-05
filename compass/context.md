@@ -25,6 +25,13 @@ Obsidian vault 폴더를 VSCode로 열었을 때 Obsidian과 동일한 경험을
 - 폰트: ComicShannsMono Nerd Font
 - 테마: obsidian (기본 다크)
 
+## 현재 상태 (2026-04-05)
+
+- scaffold 완료, 첫 테스트 진행
+- Extension 활성화 확인 (Excalidraw 설치 알림 작동)
+- BACKLINKS / TAGS / LOCAL GRAPH 패널 Activity Bar에 표시됨
+- 알려진 버그: initVault 초기화 순서 문제로 TreeDataProvider/LivePreview 미등록 상태로 뜸 → 수정 예정
+
 ## 핵심 설계 결정
 
 ### 렌더링 전략: Hybrid (속도 최우선)
@@ -37,12 +44,11 @@ Obsidian vault 폴더를 VSCode로 열었을 때 Obsidian과 동일한 경험을
 
 기본값은 Layer 1. 빠르고 Monaco 에디터를 그대로 사용.
 
-### 패널 위치: Plan A (Secondary Sidebar)
+### 패널 위치: Plan A → activitybar로 우회
 
-- VSCode 1.97+에서 `contributes.viewsContainers.secondarySideBar` 공식 지원
-- extension 기본값: secondary sidebar
-- Claude Code도 secondary sidebar를 쓰지만 탭으로 구분 가능하므로 극복 가능
-- Plan B (Primary Sidebar 섹션) 전환 설정도 구현 예정 (`obsidianBridge.panelLocation`)
+- `secondarySideBar` contribution point가 실제 테스트에서 미인식 (VSCode 1.114.0)
+- **현재**: `activitybar`에 등록 → 사용자가 우클릭으로 Secondary Sidebar 이동 가능
+- Plan B (Primary Sidebar 섹션) 전환 설정은 추후 구현
 
 ### 플러그인 전략
 
