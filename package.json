@@ -79,7 +79,7 @@
       }
     },
     "viewsContainers": {
-      "secondarySideBar": [
+      "activitybar": [
         {
           "id": "obsidian-bridge",
           "title": "Obsidian",
@@ -104,18 +104,6 @@
           "name": "Local Graph",
           "type": "webview",
           "when": "obsidianBridge.vaultOpen"
-        }
-      ],
-      "explorer": [
-        {
-          "id": "obsidian.backlinks.primary",
-          "name": "Backlinks",
-          "when": "obsidianBridge.vaultOpen && obsidianBridge.panelLocation == primarySidebar"
-        },
-        {
-          "id": "obsidian.tags.primary",
-          "name": "Tags",
-          "when": "obsidianBridge.vaultOpen && obsidianBridge.panelLocation == primarySidebar"
         }
       ]
     },

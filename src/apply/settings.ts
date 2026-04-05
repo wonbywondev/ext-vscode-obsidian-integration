@@ -14,13 +14,6 @@ export async function applyVaultSettings(config: ObsidianVaultConfig): Promise<v
     );
   }
 
-  // 첨부파일 경로를 files.defaultPath로 매핑 (참고용 — VSCode에 직접 대응 설정 없음)
-  // 필요 시 확장 자체 설정으로 보존
-  if (config.app.attachmentFolderPath) {
-    await extensionConfig.update(
-      '_attachmentFolderPath',
-      config.app.attachmentFolderPath,
-      vscode.ConfigurationTarget.Workspace
-    );
-  }
+  // 첨부파일 경로는 등록된 설정키에만 저장 (미등록키 쓰기 시 activation 실패)
+  // 추후 package.json contributes.configuration에 추가 후 활성화
 }
