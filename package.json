@@ -1,0 +1,164 @@
+{
+  "name": "obsidian-bridge",
+  "displayName": "Obsidian Bridge",
+  "description": "Open your Obsidian vault in VSCode — live preview, backlinks, tags, graph, and plugin settings, all in one place.",
+  "version": "0.1.0",
+  "publisher": "wonbywondev",
+  "private": true,
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "engines": {
+    "vscode": "^1.97.0"
+  },
+  "categories": [
+    "Other",
+    "Notebooks",
+    "Visualization"
+  ],
+  "keywords": [
+    "obsidian",
+    "markdown",
+    "vault",
+    "notes",
+    "live preview",
+    "wikilink",
+    "backlinks",
+    "pkm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wonbywondev/ext-vscode-obsidian-integration.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wonbywondev/ext-vscode-obsidian-integration/issues"
+  },
+  "homepage": "https://github.com/wonbywondev/ext-vscode-obsidian-integration#readme",
+  "activationEvents": [
+    "workspaceContains:.obsidian"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Obsidian Bridge",
+      "properties": {
+        "obsidianBridge.panelLocation": {
+          "type": "string",
+          "enum": ["secondarySidebar", "primarySidebar"],
+          "enumDescriptions": [
+            "Backlinks/Tags/Graph를 Secondary Sidebar(우측)에 표시",
+            "Backlinks/Tags를 Primary Sidebar(Explorer 하단)에 표시"
+          ],
+          "default": "secondarySidebar",
+          "description": "Obsidian 패널 위치"
+        },
+        "obsidianBridge.livePreview.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Live Preview 활성화 (커서 밖 줄을 렌더링된 형태로 표시)"
+        },
+        "obsidianBridge.livePreview.hideMarkdownSyntax": {
+          "type": "boolean",
+          "default": true,
+          "description": "커서 밖 줄의 **, ##, `` 등 마크다운 기호를 숨김"
+        },
+        "obsidianBridge.importFont": {
+          "type": "boolean",
+          "default": true,
+          "description": "Obsidian에서 설정한 폰트를 VSCode 에디터에 자동 적용"
+        },
+        "obsidianBridge.importHotkeys": {
+          "type": "boolean",
+          "default": false,
+          "description": "Obsidian 단축키를 VSCode keybindings에 자동 이식 (적용 전 확인창 표시)"
+        },
+        "obsidianBridge.wikilink.hover": {
+          "type": "boolean",
+          "default": true,
+          "description": "[[wikilink]] 위에 마우스를 올리면 backlinks 팝업 표시"
+        }
+      }
+    },
+    "viewsContainers": {
+      "secondarySideBar": [
+        {
+          "id": "obsidian-bridge",
+          "title": "Obsidian",
+          "icon": "assets/icon-sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "obsidian-bridge": [
+        {
+          "id": "obsidian.backlinks",
+          "name": "Backlinks",
+          "when": "obsidianBridge.vaultOpen"
+        },
+        {
+          "id": "obsidian.tags",
+          "name": "Tags",
+          "when": "obsidianBridge.vaultOpen"
+        },
+        {
+          "id": "obsidian.graph",
+          "name": "Local Graph",
+          "type": "webview",
+          "when": "obsidianBridge.vaultOpen"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "obsidian.backlinks.primary",
+          "name": "Backlinks",
+          "when": "obsidianBridge.vaultOpen && obsidianBridge.panelLocation == primarySidebar"
+        },
+        {
+          "id": "obsidian.tags.primary",
+          "name": "Tags",
+          "when": "obsidianBridge.vaultOpen && obsidianBridge.panelLocation == primarySidebar"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "obsidianBridge.openGraph",
+        "title": "Obsidian Bridge: Open Full Graph View",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "obsidianBridge.showVaultInfo",
+        "title": "Obsidian Bridge: Show Vault Info"
+      },
+      {
+        "command": "obsidianBridge.reloadConfig",
+        "title": "Obsidian Bridge: Reload Vault Config"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "obsidianBridge.openGraph",
+          "when": "obsidianBridge.vaultOpen && resourceExtname == .md",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.97.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/vsce": "^3.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.4.0"
+  }
+}
