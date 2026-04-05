@@ -12,7 +12,7 @@ export class BacklinksProvider implements vscode.TreeDataProvider<BacklinkTreeIt
   private _onDidChangeTreeData = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
-  constructor(private vaultPath: string) {}
+  constructor(public vaultPath: string) {}
 
   refresh(): void {
     this._onDidChangeTreeData.fire();
@@ -96,17 +96,24 @@ async function findBacklinks(stem: string, vaultPath: string): Promise<BacklinkI
   return results;
 }
 
+let _provider: BacklinksProvider | undefined;
+
 export function registerBacklinksPanel(
   context: vscode.ExtensionContext,
   vaultPath: string
 ): BacklinksProvider {
-  const provider = new BacklinksProvider(vaultPath);
+  if (_provider) {
+    _provider.vaultPath = vaultPath;
+    _provider.refresh();
+    return _provider;
+  }
+
+  _provider = new BacklinksProvider(vaultPath);
 
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('obsidian.backlinks', provider),
-    vscode.window.registerTreeDataProvider('obsidian.backlinks.primary', provider),
-    vscode.window.onDidChangeActiveTextEditor(() => provider.refresh())
+    vscode.window.registerTreeDataProvider('obsidian.backlinks', _provider),
+    vscode.window.onDidChangeActiveTextEditor(() => _provider!.refresh())
   );
 
-  return provider;
+  return _provider;
 }

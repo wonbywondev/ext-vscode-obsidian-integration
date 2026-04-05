@@ -134,11 +134,16 @@ export class WikilinkCompletionProvider implements vscode.CompletionItemProvider
 
 // ─── Registration ─────────────────────────────────────────────────────────────
 
+let _registered = false;
+
 export function registerWikilinkProviders(
   context: vscode.ExtensionContext,
   vaultPath: string
 ): void {
+  // vault config 재로드 시 파일 인덱스만 갱신
   buildFileIndex(vaultPath);
+  if (_registered) return;
+  _registered = true;
 
   const MD = { language: 'markdown' };
 

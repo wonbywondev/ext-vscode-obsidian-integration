@@ -71,30 +71,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 async function initVault(context: vscode.ExtensionContext, vaultPath: string): Promise<void> {
   const config = readVaultConfig(vaultPath);
 
-  // 설정 이식
-  await applyVaultSettings(config);
-
-  // 플러그인 매핑
-  const mappedCount = await applyPluginMappings(config);
-
-  // 단축키 이식 (설정으로 켜져 있을 때만)
-  if (vscode.workspace.getConfiguration('obsidianBridge').get<boolean>('importHotkeys')) {
-    await applyHotkeys(config);
-  }
-
-  // Live Preview
+  // 1. 에디터 기능 먼저 — 사용자 블로킹 없이 즉시 등록
   registerLivePreview(context);
-
-  // Wikilink 기능
   registerWikilinkProviders(context, vaultPath);
-
-  // 패널
   registerBacklinksPanel(context, vaultPath);
   registerTagsPanel(context, vaultPath);
 
-  // status bar 업데이트
-  statusBarItem.text = `$(link) obsidian-bridge: ${mappedCount} plugins mapped`;
-  statusBarItem.tooltip = `Vault: ${vaultPath}\n플러그인 ${config.enabledPlugins.length}개 중 ${mappedCount}개 매핑됨`;
+  // 2. 설정 이식 (await OK — UI 블로킹 없음)
+  await applyVaultSettings(config);
+
+  // 3. 플러그인 매핑 — fire-and-forget (알림 다이얼로그가 초기화 블로킹하지 않도록)
+  const pluginCount = config.enabledPlugins.length;
+  applyPluginMappings(config).then(mappedCount => {
+    statusBarItem.text = `$(link) obsidian-bridge: ${mappedCount} plugins mapped`;
+    statusBarItem.tooltip = `Vault: ${vaultPath}\n플러그인 ${pluginCount}개 중 ${mappedCount}개 매핑됨`;
+  }).catch(() => { /* ignore */ });
+
+  // 4. 단축키 이식 (설정으로 켜져 있을 때만, 역시 fire-and-forget)
+  if (vscode.workspace.getConfiguration('obsidianBridge').get<boolean>('importHotkeys')) {
+    applyHotkeys(config).catch(() => { /* ignore */ });
+  }
+
+  // status bar 즉시 업데이트 (플러그인 매핑 완료 전 임시 표시)
+  statusBarItem.text = `$(link) obsidian-bridge: vault connected`;
+  statusBarItem.tooltip = `Vault: ${vaultPath}`;
 }
 
 function detectVaultPath(): string | undefined {

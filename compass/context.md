@@ -27,10 +27,11 @@ Obsidian vault 폴더를 VSCode로 열었을 때 Obsidian과 동일한 경험을
 
 ## 현재 상태 (2026-04-05)
 
-- scaffold 완료, 첫 테스트 진행
-- Extension 활성화 확인 (Excalidraw 설치 알림 작동)
-- BACKLINKS / TAGS / LOCAL GRAPH 패널 Activity Bar에 표시됨
-- 알려진 버그: initVault 초기화 순서 문제로 TreeDataProvider/LivePreview 미등록 상태로 뜸 → 수정 예정
+- Phase 1~3 완료, 실제 vault 테스트 통과
+- Extension 활성화, status bar "vault connected · 5 plugins mapped" 표시
+- Backlinks / Tags 패널 작동 확인
+- Live Preview (heading, bold, italic, inline code 등) 작동 확인
+- 잔여: Local Graph WebviewPanel, Dataview/Tasks 엔진, wikilink hover 테스트
 
 ## 핵심 설계 결정
 

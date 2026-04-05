@@ -15,7 +15,7 @@ export class TagsProvider implements vscode.TreeDataProvider<TagTreeItem> {
 
   private tagMap: Map<string, string[]> = new Map();
 
-  constructor(private vaultPath: string) {
+  constructor(public vaultPath: string) {
     this.buildTagIndex();
   }
 
@@ -96,16 +96,23 @@ class TagTreeItem extends vscode.TreeItem {
   }
 }
 
+let _provider: TagsProvider | undefined;
+
 export function registerTagsPanel(
   context: vscode.ExtensionContext,
   vaultPath: string
 ): TagsProvider {
-  const provider = new TagsProvider(vaultPath);
+  if (_provider) {
+    _provider.vaultPath = vaultPath;
+    _provider.refresh();
+    return _provider;
+  }
+
+  _provider = new TagsProvider(vaultPath);
 
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('obsidian.tags', provider),
-    vscode.window.registerTreeDataProvider('obsidian.tags.primary', provider)
+    vscode.window.registerTreeDataProvider('obsidian.tags', _provider)
   );
 
-  return provider;
+  return _provider;
 }

@@ -213,7 +213,16 @@ export function updateLivePreview(editor: vscode.TextEditor): void {
   applyDecorations(editor, ranges);
 }
 
+let _registered = false;
+
 export function registerLivePreview(context: vscode.ExtensionContext): void {
+  // config 재로드 시 중복 등록 방지
+  if (_registered) {
+    if (vscode.window.activeTextEditor) updateLivePreview(vscode.window.activeTextEditor);
+    return;
+  }
+  _registered = true;
+
   const update = (editor: vscode.TextEditor | undefined) => {
     if (editor) updateLivePreview(editor);
   };
@@ -227,8 +236,6 @@ export function registerLivePreview(context: vscode.ExtensionContext): void {
     })
   );
 
-  // 이미 열려 있는 에디터에 즉시 적용
-  if (vscode.window.activeTextEditor) {
-    update(vscode.window.activeTextEditor);
-  }
+  // 이미 열려 있는 모든 에디터에 즉시 적용
+  vscode.window.visibleTextEditors.forEach(update);
 }
